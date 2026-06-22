@@ -1,0 +1,40 @@
+name: Enforce Release Notes
+on:
+  pull_request:
+    branches: [production]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  check-release-notes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.3.0
+        with:
+          fetch-depth: 0
+      - name: Check RELEASE_NOTES.md exists and is non-empty
+        run: |
+          if [ ! -f RELEASE_NOTES.md ]; then
+            echo "::error title=Missing RELEASE_NOTES.md::Every PR to production must include a RELEASE_NOTES.md file describing the release changes."
+            exit 1
+          fi
+          if [ ! -s RELEASE_NOTES.md ]; then
+            echo "::error title=Empty RELEASE_NOTES.md::RELEASE_NOTES.md exists but is empty. Add release notes."
+            exit 1
+          fi
+          echo "RELEASE_NOTES.md found and non-empty. Content preview:"
+          head -20 RELEASE_NOTES.md
+      - name: Post status check
+        if: failure()
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7.0.1
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: '🚫 **Release notes required.** This PR targets `production` but is missing `RELEASE_NOTES.md`. Please create a `RELEASE_NOTES.md` file at the repo root with a summary of changes for this release.'
+            })

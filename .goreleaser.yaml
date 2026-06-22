@@ -1,0 +1,147 @@
+version: 2
+project_name: docxer
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: docxer-mcp
+    main: ./cmd/mcp
+    binary: docxer-mcp
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w -X main.version={{.Version}} -X main.commit={{.Commit}} -X main.date={{.Date}}
+
+  - id: docxer-serve
+    main: ./cmd/serve
+    binary: docxer-serve
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w -X main.version={{.Version}} -X main.commit={{.Commit}} -X main.date={{.Date}}
+
+  - id: docxer-ctl
+    main: ./cmd/ctl
+    binary: docxer-ctl
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w -X main.version={{.Version}} -X main.commit={{.Commit}} -X main.date={{.Date}}
+
+  - id: docxer-index
+    main: ./cmd/index-docs
+    binary: docxer-index
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w -X main.version={{.Version}} -X main.commit={{.Commit}} -X main.date={{.Date}}
+
+archives:
+  - id: binary-only
+    format: tar.gz
+    name_template: "{{.ProjectName}}_{{.Version}}_{{.Os}}_{{.Arch}}"
+    files:
+      - LICENSE
+      - README.md
+    format_overrides:
+      - goos: windows
+        format: zip
+
+checksum:
+  name_template: "checksums.txt"
+  algorithm: sha256
+
+sbom:
+  - id: spdx
+    documents:
+      - format: spdx
+        name_template: "{{.ProjectName}}_{{.Version}}.spdx.json"
+
+snapshot:
+  name_template: "{{ incpatch .Version }}-next"
+
+changelog:
+  use: github
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+      - "^ci:"
+      - Merge pull request
+      - Merge branch
+  groups:
+    - title: "Features"
+      regexp: "^feat[(:]"
+      order: 0
+    - title: "Bug fixes"
+      regexp: "^fix[(:]"
+      order: 1
+    - title: "Performance"
+      regexp: "^perf[(:]"
+      order: 2
+    - title: "Refactoring"
+      regexp: "^refactor[(:]"
+      order: 3
+    - title: "Build & dependencies"
+      regexp: "^build[(:]"
+      order: 4
+    - title: "Other changes"
+      order: 999
+
+release:
+  github:
+    owner: "{{ .Env.GITHUB_REPOSITORY_OWNER }}"
+    name: "{{ .Env.GITHUB_REPOSITORY_NAME }}"
+  draft: true
+  replace_existing_draft: true
+  name_template: "v{{.Version}}"
+  header: |
+    # Docxer v{{.Version}}
+
+    {{ .Env.RELEASE_NOTES }}
+
+    ## Installation
+
+    Download the appropriate binary for your platform from the assets below, or use:
+
+    ```bash
+    # Linux amd64
+    curl -L https://github.com/{{ .Env.GITHUB_REPOSITORY }}/releases/download/v{{.Version}}/docxer_{{.Version}}_linux_amd64.tar.gz
+    ```
+
+  footer: |
+    **Full Changelog:** https://github.com/{{ .Env.GITHUB_REPOSITORY }}/compare/{{ .PreviousTag }}...{{ .Tag }}
+
+    ---
+    _Built with GoReleaser_

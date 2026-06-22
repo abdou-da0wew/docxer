@@ -14,65 +14,35 @@
       "chunk_count": 43
     },
     {
-      "id": "fabric-docs",
-      "name": "Fabric Docs",
-      "sitemap_url": "https://docs.fabricmc.net/sitemap.xml",
+      "id": "nextjs-docs",
+      "name": "Next.js Documentation",
+      "sitemap_url": "https://nextjs.org/sitemap.xml",
       "concurrency": 4,
       "request_delay_ms": 200,
       "max_depth": 0,
-      "created_at": "2026-06-22T00:00:00Z",
       "page_count": 0,
       "chunk_count": 0
     },
     {
-      "id": "fabric-site",
-      "name": "Fabric Docs",
-      "sitemap_url": "https://docs.fabricmc.net/sitemap.xml",
-      "concurrency": 4,
-      "request_delay_ms": 200,
-      "max_depth": 0,
-      "created_at": "2026-06-20T00:00:00Z",
-      "last_indexed_at": "2026-06-22T00:10:00Z",
-      "page_count": 56,
-      "chunk_count": 473
-    },
-    {
-      "id": "minecraft-wiki-shader",
-      "name": "Minecraft Wiki Shader",
-      "sitemap_url": "https://minecraft.wiki/w/Shader",
-      "concurrency": 4,
-      "request_delay_ms": 200,
-      "max_depth": 0,
-      "created_at": "2026-06-20T00:00:00Z",
-      "last_indexed_at": "2026-06-22T00:11:00Z",
-      "page_count": 331,
-      "chunk_count": 13279
-    },
-    {
-      "id": "shaderlabs-wiki",
-      "name": "Shaderlabs Wiki",
-      "base_url": "https://wiki.shaderlabs.org",
-      "discover_method": "mediawiki",
-      "concurrency": 4,
-      "request_delay_ms": 200,
-      "max_depth": 0,
-      "created_at": "2026-06-20T00:00:00Z",
-      "last_indexed_at": "2026-06-22T00:12:00Z",
-      "page_count": 31,
-      "chunk_count": 271
-    },
-    {
-      "id": "sodium-wiki",
-      "name": "Sodium Wiki",
-      "base_url": "https://wiki.sodium.dev",
+      "id": "react-docs",
+      "name": "React Documentation",
+      "base_url": "https://react.dev",
       "discover_method": "html",
       "concurrency": 4,
       "request_delay_ms": 200,
       "max_depth": 0,
-      "created_at": "2026-06-20T00:00:00Z",
-      "last_indexed_at": "2026-06-22T00:13:00Z",
-      "page_count": 23,
-      "chunk_count": 265
+      "page_count": 0,
+      "chunk_count": 0
+    },
+    {
+      "id": "electron-docs",
+      "name": "Electron Documentation",
+      "sitemap_url": "https://www.electronjs.org/sitemap.xml",
+      "concurrency": 4,
+      "request_delay_ms": 200,
+      "max_depth": 0,
+      "page_count": 0,
+      "chunk_count": 0
     }
   ]
 }

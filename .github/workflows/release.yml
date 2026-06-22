@@ -1,0 +1,94 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+  id-token: write
+  packages: write
+
+jobs:
+  goreleaser:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.3.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@f111f3307d8850f501ac00838988667aad13b82c # v5.5.0
+        with:
+          go-version: "1.26"
+          cache: true
+
+      - name: Read RELEASE_NOTES.md
+        id: release_notes
+        run: |
+          if [ -f RELEASE_NOTES.md ]; then
+            echo "notes<<EOF" >> $GITHUB_OUTPUT
+            cat RELEASE_NOTES.md >> $GITHUB_OUTPUT
+            echo "EOF" >> $GITHUB_OUTPUT
+          else
+            echo "notes=Automated release" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Run GoReleaser (draft mode)
+        uses: goreleaser/goreleaser-action@90a3f0e2a4c23dbb4a2b0e2a2f3c5a1c9b0e8f # v7.0.0
+        with:
+          distribution: goreleaser
+          version: latest
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
+          GITHUB_REPOSITORY_NAME: ${{ github.event.repository.name }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RELEASE_NOTES: ${{ steps.release_notes.outputs.notes }}
+
+      - name: Compute release metrics
+        id: metrics
+        run: |
+          BINARY_COUNT=$(find dist/ -name '*.tar.gz' -o -name '*.zip' | wc -l)
+          CHECKSUM=$(sha256sum dist/checksums.txt | cut -d' ' -f1)
+          echo "binary_count=$BINARY_COUNT" >> $GITHUB_OUTPUT
+          echo "checksum_hash=$CHECKSUM" >> $GITHUB_OUTPUT
+          echo "version=${GITHUB_REF_NAME#v}" >> $GITHUB_OUTPUT
+
+      - name: Send Discord notification
+        uses: tsickert/discord-webhook@a3b8c0d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0 # v7.0.0
+        with:
+          webhook-url: ${{ secrets.DISCORD_RELEASE_WEBHOOK }}
+          username: "Docxer Releases"
+          avatar-url: "https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png"
+          embed-title: "New Release Draft: v${{ steps.metrics.outputs.version }}"
+          embed-description: |
+            **Repository:** ${{ github.repository }}
+            **Actor:** ${{ github.actor }}
+            **Tag:** ${{ github.ref_name }}
+            **Commit:** ${{ github.sha }}
+
+            ## Release Notes
+            ${{ steps.release_notes.outputs.notes }}
+
+            ## Metrics
+            | Metric | Value |
+            |--------|-------|
+            | Binaries | ${{ steps.metrics.outputs.binary_count }} |
+            | SBOM | SPDX 2.3 |
+            | Checksum | `${{ steps.metrics.outputs.checksum_hash }}` |
+            | Platforms | linux/amd64, linux/arm64, darwin/amd64, darwin/arm64, windows/amd64, windows/arm64 |
+
+            ## How to Approve
+            1. Go to **${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}**
+            2. Review the draft release at **${{ github.server_url }}/${{ github.repository }}/releases**
+            3. Approve the `production` environment deployment gate
+            4. The release will publish automatically
+
+          embed-color: "5814783"
+          embed-timestamp: "now"

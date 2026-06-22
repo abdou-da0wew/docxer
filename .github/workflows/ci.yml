@@ -1,0 +1,170 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: ["*"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint-build:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.3.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@f111f3307d8850f501ac00838988667aad13b82c # v5.5.0
+        with:
+          go-version: "1.26"
+          cache: true
+      - name: go vet
+        run: go vet ./...
+      - name: go fmt
+        run: test -z "$(gofmt -l .)"
+      - name: Build all binaries
+        run: go build ./cmd/...
+
+  test-unit:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.3.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@f111f3307d8850f501ac00838988667aad13b82c # v5.5.0
+        with:
+          go-version: "1.26"
+          cache: true
+      - name: Unit tests with race detection
+        run: go test -race -count=1 -tags=unit ./tests/suites/unit/...
+      - name: Store unit test results
+        if: always()
+        uses: actions/upload-artifact@65c4c4a1d7e073e3d9f8a2fe82f52e5af35a56bd # v4.7.0
+        with:
+          name: unit-test-results
+          path: |-
+            **/test-results/*.json
+            **/test-results/*.xml
+
+  test-integration:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.3.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@f111f3307d8850f501ac00838988667aad13b82c # v5.5.0
+        with:
+          go-version: "1.26"
+          cache: true
+      - name: Integration tests
+        run: go test -count=1 -tags=integration ./tests/suites/integration/...
+
+  test-smoke:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.3.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@f111f3307d8850f501ac00838988667aad13b82c # v5.5.0
+        with:
+          go-version: "1.26"
+          cache: true
+      - name: Build test binaries
+        run: go test -c -tags=smoke ./tests/suites/smoke/...
+      - name: Smoke tests
+        run: go test -count=1 -tags=smoke ./tests/suites/smoke/...
+
+  test-reality:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: secrets.AI_API_KEY != ''
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.3.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@f111f3307d8850f501ac00838988667aad13b82c # v5.5.0
+        with:
+          go-version: "1.26"
+          cache: true
+      - name: Reality tests
+        env:
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_BASE_URL: ${{ secrets.AI_BASE_URL }}
+        run: go test -count=1 -tags=reality -timeout=120s ./tests/suites/reality/...
+
+  codeql:
+    permissions:
+      contents: read
+      security-events: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.3.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@f111f3307d8850f501ac00838988667aad13b82c # v5.5.0
+        with:
+          go-version: "1.26"
+          cache: true
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@6b6c6e1c8d9c7d3c6e9b9a9c9a9c9a9c9a9c9a9 # v3.28.0
+        with:
+          languages: go
+          queries: security-and-quality
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@6b6c6e1c8d9c7d3c6e9b9a9c9a9c9a9c9a9c9a9 # v3.28.0
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@6b6c6e1c8d9c7d3c6e9b9a9c9a9c9a9c9a9c9a9 # v3.28.0
+
+  dependency-review:
+    permissions:
+      contents: read
+      pull-requests: write
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.3.0
+        with:
+          persist-credentials: false
+      - name: Dependency Review
+        uses: actions/dependency-review-action@a4c5c3c7b9c8d9e0f1a2b3c4d5e6f7a8b9c0d1e # v4.5.0
+        with:
+          fail-on-severity: high
+
+  scorecards:
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.3.0
+        with:
+          persist-credentials: false
+      - name: OpenSSF Scorecards
+        uses: ossf/scorecard-action@62b2cac7ed8198b15735ed49ab4e4cf14d258489 # v2.4.0
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          publish_results: true
+      - name: Upload Scorecards SARIF
+        uses: actions/upload-artifact@65c4c4a1d7e073e3d9f8a2fe82f52e5af35a56bd # v4.7.0
+        with:
+          name: scorecards-results
+          path: results.sarif

@@ -1,4 +1,10 @@
-# NeowsPack Docs Indexer v2
+# Docxer
+
+[![CI](https://github.com/abdou-da0wew/docxer/actions/workflows/ci.yml/badge.svg)](https://github.com/abdou-da0wew/docxer/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/abdou-da0wew/docxer/actions/workflows/codeql.yml/badge.svg)](https://github.com/abdou-da0wew/docxer/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/abdou-da0wew/docxer/badge)](https://securityscorecards.dev/viewer/?uri=github.com/abdou-da0wew/docxer)
+[![Release](https://img.shields.io/github/v/release/abdou-da0wew/docxer)](https://github.com/abdou-da0wew/docxer/releases)
+[![Go Report Card](https://goreportcard.com/badge/github.com/abdou-da0wew/docxer)](https://goreportcard.com/report/github.com/abdou-da0wew/docxer)
 
 Multi-site documentation indexer with MCP server, web dashboard, and CLI.
 Built for AI coding agents to query any documentation semantically.
@@ -22,11 +28,10 @@ Built for AI coding agents to query any documentation semantically.
 
 | Binary | Description |
 |--------|-------------|
-| `bin/mcp` | MCP server over stdio — connect AI agents directly |
-| `bin/serve` | Web dashboard + REST API on `:8080` |
-| `bin/ctl` | CLI management tool |
-| `bin/crawl` | Crawl a site's documentation |
-| `bin/index` | Build search index from crawled pages |
+| `docxer-mcp` | MCP server over stdio — connect AI agents directly |
+| `docxer-serve` | Web dashboard + REST API on `:8080` |
+| `docxer-ctl` | CLI management tool |
+| `docxer-index` | Crawl + index documentation sites |
 
 ## Quick Start
 
@@ -35,31 +40,31 @@ Built for AI coding agents to query any documentation semantically.
 make build
 
 # 2. Add a site
-./bin/ctl sites add "My Docs" "https://example.com/sitemap.xml"
+./docxer-ctl sites add "My Docs" "https://example.com/sitemap.xml"
 
 # 3. Crawl
-./bin/ctl crawl my-docs
+./docxer-ctl crawl my-docs
 
 # 4. Index
-./bin/ctl index my-docs
+./docxer-ctl index my-docs
 
 # 5. Start the dashboard
-./bin/serve
+./docxer-serve
 
 # 6. OR start the MCP server (for AI agents)
-./bin/mcp
+./docxer-mcp
 ```
 
 ## CLI Usage
 
 ```bash
-$ ./bin/ctl sites list                    # List all indexed sites
-$ ./bin/ctl sites add "Name" <sitemap>   # Add a new site
-$ ./bin/ctl sites remove <id>            # Remove a site
-$ ./bin/ctl crawl <site_id>              # Crawl a site
-$ ./bin/ctl index <site_id> [--skip-ai]  # Build search index
-$ ./bin/ctl search "query" [--site ID] [--limit N]  # Search
-$ ./bin/ctl stats                        # Show global statistics
+$ docxer-ctl sites list                    # List all indexed sites
+$ docxer-ctl sites add "Name" <sitemap>   # Add a new site
+$ docxer-ctl sites remove <id>            # Remove a site
+$ docxer-ctl crawl <site_id>              # Crawl a site
+$ docxer-ctl index <site_id> [--skip-ai]  # Build search index
+$ docxer-ctl search "query" [--site ID] [--limit N]  # Search
+$ docxer-ctl stats                        # Show global statistics
 ```
 
 ## MCP Server (for AI Agents)
@@ -106,6 +111,29 @@ Example MCP call from an agent:
 | POST | `/api/v2/sites/{id}/index` | Trigger indexing |
 | POST | `/api/v2/search` | Search across sites |
 
+## Testing
+
+Docxer has 4 test tiers:
+
+```bash
+make test-unit          # Unit tests with race detection
+make test-integration   # Integration tests (filesystem isolation)
+make test-smoke         # Smoke tests (binary existence + help flags)
+make test-reality       # Reality tests (against live AI API)
+make test-all           # All tiers
+```
+
+See [docs/development.md](docs/development.md) for test framework details.
+
+## Release Process
+
+See [docs/release-process.md](docs/release-process.md) for the full release workflow:
+- Semantic versioning and conventional commits
+- Creating a release (tag + push)
+- GitHub Environment approval gate
+- Discord notifications and approval bot
+- Rollback procedures
+
 ## Configuration
 
 Edit `config/config.json` or use environment variables:
@@ -129,13 +157,10 @@ Edit `config/config.json` or use environment variables:
 ## Data Storage
 
 ```
-data/
+.doc/data/                  # Project-local data (or ~/.doc/data/ global)
 ├── sites.json              # Site registry
-├── iris-shader-docs/       # Per-site directory
+├── docxer-docs/            # Per-site directory
 │   ├── pages/              # Raw crawled pages (JSON)
-│   │   ├── shaders.properties_....json
-│   │   └── ...
 │   └── index.json          # Search index (TF-IDF + chunks + norms)
-├── shader-doc-reference/   # Another site
-│   └── ...
+└── ...
 ```
