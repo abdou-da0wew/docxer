@@ -1,4 +1,4 @@
-.PHONY: all build crawl index serve mcp ctl clean deps
+.PHONY: all build serve mcp ctl clean deps
 
 GO := go
 BIN_DIR := ./bin
@@ -12,28 +12,23 @@ deps:
 
 build: deps
 	@mkdir -p $(BIN_DIR)
-	$(GO) build -o $(BIN_DIR)/crawl $(CMD_DIR)/crawl/
-	$(GO) build -o $(BIN_DIR)/index $(CMD_DIR)/index/
-	$(GO) build -o $(BIN_DIR)/serve $(CMD_DIR)/serve/
-	$(GO) build -o $(BIN_DIR)/mcp $(CMD_DIR)/mcp/
-	$(GO) build -o $(BIN_DIR)/ctl $(CMD_DIR)/ctl/
+	$(GO) build -o $(BIN_DIR)/docxer-mcp $(CMD_DIR)/mcp/
+	$(GO) build -o $(BIN_DIR)/docxer-serve $(CMD_DIR)/serve/
+	$(GO) build -o $(BIN_DIR)/docxer-ctl $(CMD_DIR)/ctl/
+	$(GO) build -o $(BIN_DIR)/docxer-crawl $(CMD_DIR)/crawl/
+	$(GO) build -o $(BIN_DIR)/docxer-index $(CMD_DIR)/index-docs/
+	$(GO) build -o $(BIN_DIR)/docxer-idx $(CMD_DIR)/index/
 	@echo "Build complete:"
 	@ls -lh $(BIN_DIR)/
 
-crawl: build
-	@echo "Usage: bin/crawl --site <site_id>"
-
-index: build
-	@echo "Usage: bin/index --site <site_id>"
-
 serve: build
-	$(BIN_DIR)/serve
+	$(BIN_DIR)/docxer-serve
 
 mcp: build
-	$(BIN_DIR)/mcp
+	$(BIN_DIR)/docxer-mcp
 
 ctl: build
-	$(BIN_DIR)/ctl
+	$(BIN_DIR)/docxer-ctl
 
 clean:
 	rm -rf $(BIN_DIR)

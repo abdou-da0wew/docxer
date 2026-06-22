@@ -31,7 +31,9 @@ Built for AI coding agents to query any documentation semantically.
 | `docxer-mcp` | MCP server over stdio — connect AI agents directly |
 | `docxer-serve` | Web dashboard + REST API on `:8080` |
 | `docxer-ctl` | CLI management tool |
-| `docxer-index` | Crawl + index documentation sites |
+| `docxer-crawl` | Crawl a site's documentation |
+| `docxer-index` | Full crawl + index pipeline |
+| `docxer-idx` | Build search index from crawled pages |
 
 ## Quick Start
 
