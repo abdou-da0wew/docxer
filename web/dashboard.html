@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeowsPack Docs Indexer</title>
+<style>
+  :root {
+    --bg-primary: #0d1117;
+    --bg-secondary: #161b22;
+    --bg-tertiary: #21262d;
+    --bg-card: #1c2128;
+    --bg-hover: #30363d;
+    --border-color: #30363d;
+    --border-accent: #58a6ff;
+    --text-primary: #e6edf3;
+    --text-secondary: #8b949e;
+    --text-muted: #6e7681;
+    --accent: #58a6ff;
+    --accent-hover: #79c0ff;
+    --accent-dim: #1f6feb;
+    --success: #3fb950;
+    --success-dim: #1a3a2a;
+    --danger: #f85149;
+    --danger-dim: #3a1a1a;
+    --warning: #d29922;
+    --warning-dim: #3a2a0a;
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --shadow: 0 2px 8px rgba(0,0,0,0.3);
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    --transition: 150ms ease;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { font-size: 14px; scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { color: var(--accent-hover); text-decoration: underline; }
+
+  /* ===== Layout ===== */
+  .app-container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* ===== Header ===== */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 24px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .header-logo {
+    width: 40px;
+    height: 40px;
+    background: var(--accent-dim);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .header-title h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .header-title span {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+
+  .header-badges {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .badge-version {
+    background: var(--accent-dim);
+    color: var(--accent);
+  }
+
+  .badge-stats {
+    background: var(--success-dim);
+    color: var(--success);
+  }
+
+  .badge-stats.loading {
+    opacity: 0.5;
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  /* ===== Stats Bar ===== */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+  }
+
+  .stat-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .stat-card .stat-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1.2;
+  }
+
+  .stat-card .stat-value.loading {
+    color: var(--text-muted);
+    animation: pulse 1.5s infinite;
+  }
+
+  .stat-card .stat-label {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* ===== Section Headers ===== */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .section-header h2 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-header h2 .count {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  /* ===== Add Site Form ===== */
+  .add-site-panel {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 20px 24px;
+  }
+
+  .add-site-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1 1 200px;
+  }
+
+  .form-group label {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .form-group input,
+  .form-group select {
+    padding: 8px 12px;
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    font-family: var(--font);
+    transition: border-color var(--transition);
+  }
+
+  .form-group input:focus,
+  .form-group select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(88,166,255,0.15);
+  }
+
+  .form-group input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .form-group select {
+    cursor: pointer;
+  }
+
+  .form-group select option {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    font-weight: 600;
+    font-family: var(--font);
+    cursor: pointer;
+    transition: all var(--transition);
+    white-space: nowrap;
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+  }
+
+  .btn:hover {
+    background: var(--bg-hover);
+    border-color: var(--text-muted);
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-primary {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent-hover);
+  }
+
+  .btn-success {
+    background: var(--success-dim);
+    border-color: var(--success);
+    color: var(--success);
+  }
+
+  .btn-success:hover:not(:disabled) {
+    background: var(--success);
+    color: #fff;
+    border-color: var(--success);
+  }
+
+  .btn-danger {
+    background: var(--danger-dim);
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background: var(--danger);
+    color: #fff;
+    border-color: var(--danger);
+  }
+
+  .btn-warning {
+    background: var(--warning-dim);
+    border-color: var(--warning);
+    color: var(--warning);
+  }
+
+  .btn-warning:hover:not(:disabled) {
+    background: var(--warning);
+    color: #fff;
+    border-color: var(--warning);
+  }
+
+  .btn-sm {
+    padding: 4px 10px;
+    font-size: 0.78rem;
+  }
+
+  /* ===== Sites Grid ===== */
+  .sites-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 12px;
+  }
+
+  .sites-grid:empty::after {
+    content: 'No sites configured. Add one above.';
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  .site-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+
+  .site-card:hover {
+    border-color: var(--text-muted);
+    box-shadow: var(--shadow);
+  }
+
+  .site-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .site-card-header h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    word-break: break-word;
+  }
+
+  .site-card-id {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    background: var(--bg-tertiary);
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+  }
+
+  .site-card-sitemap {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    word-break: break-all;
+    font-family: var(--font-mono);
+    padding: 6px 8px;
+    background: var(--bg-primary);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+  }
+
+  .site-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+
+  .site-card-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .site-card-meta-item strong {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .site-card-status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .status-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.78rem;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  .status-indicator.idle {
+    background: var(--bg-tertiary);
+    color: var(--text-muted);
+  }
+
+  .status-indicator.crawling {
+    background: var(--warning-dim);
+    color: var(--warning);
+    animation: pulse 1.5s infinite;
+  }
+
+  .status-indicator.indexing {
+    background: var(--accent-dim);
+    color: var(--accent);
+    animation: pulse 1.5s infinite;
+  }
+
+  .status-indicator.ready {
+    background: var(--success-dim);
+    color: var(--success);
+  }
+
+  .status-indicator.error {
+    background: var(--danger-dim);
+    color: var(--danger);
+  }
+
+  .progress-bar-wrap {
+    width: 100%;
+    height: 4px;
+    background: var(--bg-tertiary);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.3s ease;
+  }
+
+  .progress-bar-fill.crawling {
+    background: var(--warning);
+  }
+
+  .progress-bar-fill.indexing {
+    background: var(--accent);
+  }
+
+  .site-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  .site-card-actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 1000;
+  }
+
+  .toast {
+    padding: 12px 20px;
+    border-radius: var(--radius-md);
+    font-size: 0.85rem;
+    font-weight: 500;
+    box-shadow: var(--shadow);
+    animation: slideIn 0.3s ease;
+    max-width: 400px;
+    word-break: break-word;
+  }
+
+  .toast-success {
+    background: var(--success-dim);
+    border: 1px solid var(--success);
+    color: var(--success);
+  }
+
+  .toast-error {
+    background: var(--danger-dim);
+    border: 1px solid var(--danger);
+    color: var(--danger);
+  }
+
+  .toast-info {
+    background: var(--accent-dim);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+  }
+
+  .toast-warning {
+    background: var(--warning-dim);
+    border: 1px solid var(--warning);
+    color: var(--warning);
+  }
+
+  @keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  /* ===== Search Section ===== */
+  .search-panel {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 20px 24px;
+  }
+
+  .search-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .search-controls .form-group {
+    flex: 1 1 180px;
+  }
+
+  .search-controls .form-group:first-child {
+    flex: 2 1 300px;
+  }
+
+  .search-controls .btn {
+    align-self: flex-end;
+  }
+
+  .search-results {
+    overflow-x: auto;
+  }
+
+  .search-results:empty::after {
+    content: 'Run a search to see results here.';
+    display: block;
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  .search-stats {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+
+  thead th {
+    text-align: left;
+    padding: 10px 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 0.75rem;
+    border-bottom: 2px solid var(--border-color);
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: top;
+  }
+
+  tbody tr:hover {
+    background: var(--bg-hover);
+  }
+
+  tbody tr.loading td {
+    color: var(--text-muted);
+  }
+
+  .result-score {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--accent);
+  }
+
+  .result-category {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+  }
+
+  .result-url {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    word-break: break-all;
+  }
+
+  .result-title {
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .result-snippet {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-top: 4px;
+  }
+
+  .result-site {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+  }
+
+  .empty-state p {
+    margin-top: 8px;
+    font-style: italic;
+  }
+
+  /* Spinner */
+  .spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--border-color);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .btn .spinner {
+    width: 14px;
+    height: 14px;
+    border-width: 2px;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .app-container { padding: 12px; gap: 16px; }
+    .header { flex-direction: column; align-items: flex-start; }
+    .header-badges { align-self: flex-start; }
+    .sites-grid { grid-template-columns: 1fr; }
+    .add-site-form { flex-direction: column; }
+    .form-group { flex: 1 1 auto; width: 100%; }
+    .search-controls { flex-direction: column; }
+    .search-controls .form-group { flex: 1 1 auto; width: 100%; }
+    .site-card-actions .btn { flex: 1 1 100%; }
+    .stats-bar { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* Scrollbar styling */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg-primary); }
+  ::-webkit-scrollbar-thumb { background: var(--bg-hover); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+
+  <!-- ===== Header ===== -->
+  <header class="header">
+    <div class="header-left">
+      <div class="header-logo">N</div>
+      <div class="header-title">
+        <h1>NeowsPack Docs Indexer</h1>
+        <span>Multi-site documentation indexer &amp; search</span>
+      </div>
+    </div>
+    <div class="header-badges">
+      <span class="badge badge-version">v2.0.0</span>
+      <span class="badge badge-stats" id="headerStatsBadge">loading...</span>
+    </div>
+  </header>
+
+  <!-- ===== Global Stats ===== -->
+  <section>
+    <div class="stats-bar" id="globalStats">
+      <div class="stat-card">
+        <span class="stat-value loading" id="statSites">&ndash;</span>
+        <span class="stat-label">Total Sites</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value loading" id="statPages">&ndash;</span>
+        <span class="stat-label">Pages Indexed</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value loading" id="statChunks">&ndash;</span>
+        <span class="stat-label">Chunks</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value loading" id="statQueries">&ndash;</span>
+        <span class="stat-label">Total Queries</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Add Site ===== -->
+  <section>
+    <div class="section-header">
+      <h2>Add Site</h2>
+    </div>
+    <div class="add-site-panel">
+      <form class="add-site-form" id="addSiteForm" autocomplete="off">
+        <div class="form-group">
+          <label for="siteName">Site Name</label>
+          <input type="text" id="siteName" placeholder="e.g. React Docs" required>
+        </div>
+        <div class="form-group">
+          <label for="siteUrl">Sitemap URL</label>
+          <input type="url" id="siteUrl" placeholder="e.g. https://react.dev/sitemap.xml" required>
+        </div>
+        <button type="submit" class="btn btn-primary" id="addSiteBtn">Add Site</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===== Sites ===== -->
+  <section>
+    <div class="section-header">
+      <h2>Sites <span class="count" id="siteCount"></span></h2>
+    </div>
+    <div class="sites-grid" id="sitesGrid"></div>
+  </section>
+
+  <!-- ===== Search ===== -->
+  <section>
+    <div class="section-header">
+      <h2>Search</h2>
+    </div>
+    <div class="search-panel">
+      <div class="search-controls">
+        <div class="form-group">
+          <label for="searchText">Search Query</label>
+          <input type="text" id="searchText" placeholder="Search indexed documentation...">
+        </div>
+        <div class="form-group">
+          <label for="searchSite">Site</label>
+          <select id="searchSite">
+            <option value="">All Sites</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="searchCategory">Category</label>
+          <select id="searchCategory">
+            <option value="">All Categories</option>
+            <option value="api">API</option>
+            <option value="guide">Guide</option>
+            <option value="tutorial">Tutorial</option>
+            <option value="reference">Reference</option>
+            <option value="concept">Concept</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" id="searchBtn">Search</button>
+      </div>
+      <div class="search-stats" id="searchStats"></div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ===== Toast Container ===== -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  const API_BASE = '/api/v2';
+
+  // ===== State =====
+  let sites = [];
+  let searchAbort = null;
+
+  // ===== DOM refs =====
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => document.querySelectorAll(sel);
+
+  const sitesGrid = $('#sitesGrid');
+  const siteCount = $('#siteCount');
+  const globalStats = $('#globalStats');
+  const statSites = $('#statSites');
+  const statPages = $('#statPages');
+  const statChunks = $('#statChunks');
+  const statQueries = $('#statQueries');
+  const headerStatsBadge = $('#headerStatsBadge');
+
+  const addSiteForm = $('#addSiteForm');
+  const siteNameInput = $('#siteName');
+  const siteUrlInput = $('#siteUrl');
+  const addSiteBtn = $('#addSiteBtn');
+
+  const searchText = $('#searchText');
+  const searchSite = $('#searchSite');
+  const searchCategory = $('#searchCategory');
+  const searchBtn = $('#searchBtn');
+  const searchStats = $('#searchStats');
+  const searchResults = $('#searchResults');
+
+  const toastContainer = $('#toastContainer');
+
+  // ===== Active crawls state =====
+  let activeCrawls = {};
+  let activeIndexes = {};
+
+  // ===== Helpers =====
+  function showToast(message, type) {
+    type = type || 'info';
+    const el = document.createElement('div');
+    el.className = 'toast toast-' + type;
+    el.textContent = message;
+    toastContainer.appendChild(el);
+    setTimeout(function () {
+      el.style.opacity = '0';
+      el.style.transition = 'opacity 0.3s ease';
+      setTimeout(function () { el.remove(); }, 300);
+    }, 4000);
+  }
+
+  async function apiFetch(path, options) {
+    options = options || {};
+    const url = API_BASE + path;
+    const opts = {
+      headers: { 'Accept': 'application/json' },
+      ...options,
+    };
+    if (options.body && typeof options.body === 'object' && !(options.body instanceof FormData)) {
+      opts.headers['Content-Type'] = 'application/json';
+      opts.body = JSON.stringify(options.body);
+    }
+    const res = await fetch(url, opts);
+    if (!res.ok) {
+      let msg;
+      try {
+        const err = await res.json();
+        msg = err.error || err.message || res.statusText;
+      } catch (_) {
+        msg = res.statusText || 'Unknown error';
+      }
+      throw new Error(msg);
+    }
+    const ct = res.headers.get('content-type') || '';
+    if (ct.includes('application/json')) {
+      return res.json();
+    }
+    return res.text();
+  }
+
+  function formatDate(iso) {
+    if (!iso) return '\u2014';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return iso;
+    return d.toLocaleDateString('en-US', {
+      year: 'numeric', month: 'short', day: 'numeric',
+      hour: '2-digit', minute: '2-digit',
+    });
+  }
+
+  function relativeTime(iso) {
+    if (!iso) return 'never';
+    const diff = Date.now() - new Date(iso).getTime();
+    const mins = Math.floor(diff / 60000);
+    if (mins < 1) return 'just now';
+    if (mins < 60) return mins + 'm ago';
+    const hours = Math.floor(mins / 60);
+    if (hours < 24) return hours + 'h ago';
+    const days = Math.floor(hours / 24);
+    if (days < 30) return days + 'd ago';
+    return formatDate(iso);
+  }
+
+  function statusClass(status) {
+    switch ((status || '').toLowerCase()) {
+      case 'crawling': return 'crawling';
+      case 'indexing': return 'indexing';
+      case 'ready': return 'ready';
+      case 'error': return 'error';
+      default: return 'idle';
+    }
+  }
+
+  function capitalize(str) {
+    if (!str) return '';
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  }
+
+  // ===== API Calls =====
+  async function loadSites() {
+    sites = await apiFetch('/sites');
+    renderSites();
+    populateSiteSelect();
+    updateSiteCount();
+  }
+
+  async function loadStats() {
+    try {
+      const stats = await apiFetch('/stats');
+      statSites.textContent = stats.total_sites != null ? stats.total_sites : '\u003f';
+      statPages.textContent = stats.total_pages != null ? stats.total_pages : '\u003f';
+      statChunks.textContent = stats.total_chunks != null ? stats.total_chunks : '\u003f';
+      statQueries.textContent = stats.total_queries != null ? stats.total_queries : '\u003f';
+      statSites.classList.remove('loading');
+      statPages.classList.remove('loading');
+      statChunks.classList.remove('loading');
+      statQueries.classList.remove('loading');
+      headerStatsBadge.textContent = (stats.total_pages || 0) + ' pages indexed';
+      headerStatsBadge.classList.remove('loading');
+    } catch (err) {
+      console.warn('Failed to load stats:', err);
+      headerStatsBadge.textContent = 'stats unavailable';
+    }
+  }
+
+  async function loadSiteDetail(id) {
+    return apiFetch('/sites/' + encodeURIComponent(id));
+  }
+
+  async function addSite(name, sitemapUrl) {
+    return apiFetch('/sites', {
+      method: 'POST',
+      body: { name: name, sitemap_url: sitemapUrl },
+    });
+  }
+
+  async function deleteSite(id) {
+    return apiFetch('/sites/' + encodeURIComponent(id), { method: 'DELETE' });
+  }
+
+  async function triggerCrawl(id) {
+    return apiFetch('/sites/' + encodeURIComponent(id) + '/crawl', { method: 'POST' });
+  }
+
+  async function triggerIndex(id, skipAi) {
+    return apiFetch('/sites/' + encodeURIComponent(id) + '/index', {
+      method: 'POST',
+      body: { skip_ai: !!skipAi },
+    });
+  }
+
+  async function searchQuery(text, siteId, category, limit) {
+    if (searchAbort) {
+      searchAbort.abort();
+    }
+    searchAbort = new AbortController();
+    try {
+      const results = await apiFetch('/search', {
+        method: 'POST',
+        body: {
+          text: text,
+          site_id: siteId || '',
+          category: category || '',
+          limit: limit || 20,
+        },
+        signal: searchAbort.signal,
+      });
+      return results;
+    } catch (err) {
+      if (err.name === 'AbortError') return null;
+      throw err;
+    } finally {
+      searchAbort = null;
+    }
+  }
+
+  // ===== Render =====
+  function renderSites() {
+    if (!sites || sites.length === 0) {
+      sitesGrid.innerHTML = '';
+      return;
+    }
+    var html = '';
+    for (var i = 0; i < sites.length; i++) {
+      var s = sites[i];
+      var status = s.status || 'idle';
+      var stCls = statusClass(status);
+      html += '<div class="site-card" data-site-id="' + escAttr(s.id) + '">';
+      html += '<div class="site-card-header">';
+      html += '<h3>' + escHtml(s.name || 'Unnamed') + '</h3>';
+      html += '<span class="site-card-id">' + escHtml(s.id || '') + '</span>';
+      html += '</div>';
+      html += '<div class="site-card-sitemap">' + escHtml(s.sitemap_url || '') + '</div>';
+      html += '<div class="site-card-meta">';
+      html += '<span class="site-card-meta-item">Pages: <strong>' + (s.page_count != null ? s.page_count : '\u003f') + '</strong></span>';
+      html += '<span class="site-card-meta-item">Chunks: <strong>' + (s.chunk_count != null ? s.chunk_count : '\u003f') + '</strong></span>';
+      html += '<span class="site-card-meta-item">Crawled: <strong title="' + escAttr(formatDate(s.last_crawled_at)) + '">' + escHtml(relativeTime(s.last_crawled_at)) + '</strong></span>';
+      html += '<span class="site-card-meta-item">Indexed: <strong title="' + escAttr(formatDate(s.last_indexed_at)) + '">' + escHtml(relativeTime(s.last_indexed_at)) + '</strong></span>';
+      html += '</div>';
+      html += '<div class="site-card-status">';
+      html += '<span class="status-indicator ' + stCls + '">' + escHtml(capitalize(status)) + '</span>';
+      if (s.crawl_error) {
+        html += '<span class="status-indicator error" title="' + escAttr(s.crawl_error) + '">Crawl Error</span>';
+      }
+      if (s.index_error) {
+        html += '<span class="status-indicator error" title="' + escAttr(s.index_error) + '">Index Error</span>';
+      }
+      html += '</div>';
+      html += '<div class="site-card-actions">';
+      html += '<button class="btn btn-sm btn-success crawl-btn" data-site-id="' + escAttr(s.id) + '">Crawl</button>';
+      html += '<button class="btn btn-sm btn-warning index-btn" data-site-id="' + escAttr(s.id) + '">Index</button>';
+      html += '<button class="btn btn-sm btn-danger delete-btn" data-site-id="' + escAttr(s.id) + '">Delete</button>';
+      html += '</div>';
+      html += '</div>';
+    }
+    sitesGrid.innerHTML = html;
+  }
+
+  function updateSiteCount() {
+    siteCount.textContent = sites.length ? '(' + sites.length + ')' : '';
+  }
+
+  function populateSiteSelect() {
+    var sel = searchSite;
+    var currentVal = sel.value;
+    sel.innerHTML = '<option value="">All Sites</option>';
+    if (sites && sites.length) {
+      for (var i = 0; i < sites.length; i++) {
+        var opt = document.createElement('option');
+        opt.value = sites[i].id;
+        opt.textContent = sites[i].name || sites[i].id;
+        sel.appendChild(opt);
+      }
+    }
+    if (currentVal) sel.value = currentVal;
+  }
+
+  function renderSearchResults(data) {
+    if (!data) {
+      searchStats.textContent = '';
+      searchResults.innerHTML = '';
+      return;
+    }
+    var results = data.results || data;
+    if (!Array.isArray(results)) {
+      results = [];
+    }
+    if (results.length === 0) {
+      searchStats.textContent = 'No results found.';
+      searchResults.innerHTML = '<div class="empty-state"><p>No results match your query. Try different keywords or filters.</p></div>';
+      return;
+    }
+    var total = data.total != null ? data.total : results.length;
+    searchStats.textContent = 'Found ' + total + ' result' + (total !== 1 ? 's' : '') + ' (showing ' + results.length + ')';
+    var html = '<table><thead><tr>';
+    html += '<th>Title</th><th>Category</th><th>Site</th><th>Score</th><th>URL</th></tr></thead><tbody>';
+    for (var i = 0; i < results.length; i++) {
+      var r = results[i];
+      html += '<tr>';
+      html += '<td><div class="result-title">' + escHtml(r.title || 'Untitled') + '</div>';
+      if (r.snippet) {
+        html += '<div class="result-snippet">' + escHtml(truncate(r.snippet, 200)) + '</div>';
+      }
+      html += '</td>';
+      html += '<td>' + (r.category ? '<span class="result-category">' + escHtml(r.category) + '</span>' : '\u2014') + '</td>';
+      html += '<td><span class="result-site">' + escHtml(r.site_name || r.site_id || '') + '</span></td>';
+      html += '<td class="result-score">' + (r.score != null ? r.score.toFixed(4) : '\u2014') + '</td>';
+      html += '<td><a class="result-url" href="' + escAttr(r.url || '#') + '" target="_blank" rel="noopener">' + escHtml(truncate(r.url, 60)) + '</a></td>';
+      html += '</tr>';
+    }
+    html += '</tbody></table>';
+    searchResults.innerHTML = html;
+  }
+
+  // ===== Utilities =====
+  function escHtml(str) {
+    if (typeof str !== 'string') return str;
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+  }
+
+  function escAttr(str) {
+    if (typeof str !== 'string') return str;
+    return str.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+  }
+
+  function truncate(str, max) {
+    if (typeof str !== 'string') return str;
+    if (str.length <= max) return str;
+    return str.slice(0, max) + '...';
+  }
+
+  // ===== Event Handlers =====
+  // Add Site
+  addSiteForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var name = siteNameInput.value.trim();
+    var url = siteUrlInput.value.trim();
+    if (!name || !url) {
+      showToast('Please fill in both name and sitemap URL.', 'warning');
+      return;
+    }
+    addSiteBtn.disabled = true;
+    addSiteBtn.innerHTML = '<span class="spinner"></span> Adding...';
+    try {
+      await addSite(name, url);
+      showToast('Site "' + name + '" added successfully.', 'success');
+      siteNameInput.value = '';
+      siteUrlInput.value = '';
+      await Promise.all([loadSites(), loadStats()]);
+    } catch (err) {
+      showToast('Failed to add site: ' + err.message, 'error');
+    } finally {
+      addSiteBtn.disabled = false;
+      addSiteBtn.textContent = 'Add Site';
+    }
+  });
+
+  // Sites actions via delegation
+  sitesGrid.addEventListener('click', async function (e) {
+    var btn = e.target.closest('button');
+    if (!btn) return;
+    var siteId = btn.getAttribute('data-site-id');
+    if (!siteId) return;
+
+    if (btn.classList.contains('delete-btn')) {
+      if (!confirm('Delete site "' + siteId + '"? This cannot be undone.')) return;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>';
+      try {
+        await deleteSite(siteId);
+        showToast('Site deleted.', 'success');
+        await Promise.all([loadSites(), loadStats()]);
+      } catch (err) {
+        showToast('Delete failed: ' + err.message, 'error');
+        btn.disabled = false;
+        btn.textContent = 'Delete';
+      }
+    } else if (btn.classList.contains('crawl-btn')) {
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Crawling...';
+      try {
+        await triggerCrawl(siteId);
+        showToast('Crawl triggered for ' + siteId, 'success');
+        await loadSites();
+      } catch (err) {
+        showToast('Crawl failed: ' + err.message, 'error');
+        btn.disabled = false;
+        btn.textContent = 'Crawl';
+      }
+    } else if (btn.classList.contains('index-btn')) {
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Indexing...';
+      try {
+        await triggerIndex(siteId, false);
+        showToast('Index triggered for ' + siteId, 'success');
+        await loadSites();
+      } catch (err) {
+        showToast('Index failed: ' + err.message, 'error');
+        btn.disabled = false;
+        btn.textContent = 'Index';
+      }
+    }
+  });
+
+  // Search
+  async function doSearch() {
+    var text = searchText.value.trim();
+    if (!text) {
+      showToast('Please enter a search query.', 'warning');
+      return;
+    }
+    var siteId = searchSite.value;
+    var category = searchCategory.value;
+    searchBtn.disabled = true;
+    searchBtn.innerHTML = '<span class="spinner"></span> Searching...';
+    searchStats.textContent = 'Searching...';
+    try {
+      var data = await searchQuery(text, siteId, category, 20);
+      if (data) {
+        renderSearchResults(data);
+      }
+    } catch (err) {
+      if (err.name !== 'AbortError') {
+        showToast('Search failed: ' + err.message, 'error');
+        searchStats.textContent = 'Search failed.';
+      }
+    } finally {
+      searchBtn.disabled = false;
+      searchBtn.textContent = 'Search';
+    }
+  }
+
+  searchBtn.addEventListener('click', doSearch);
+
+  searchText.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      doSearch();
+    }
+  });
+
+  // ===== SSE EventSource =====
+  function connectSSE() {
+    var es = new EventSource('/api/v2/events');
+
+    es.addEventListener('message', function (e) {
+      try {
+        var evt = JSON.parse(e.data);
+        handleSSEEvent(evt);
+      } catch (err) {
+        console.warn('SSE parse error:', err);
+      }
+    });
+
+    es.addEventListener('error', function () {
+      console.warn('SSE disconnected, reconnecting in 3s...');
+      setTimeout(connectSSE, 3000);
+    });
+  }
+
+  function handleSSEEvent(evt) {
+    var siteId = evt.site_id;
+    var card = document.querySelector('.site-card[data-site-id="' + CSS.escape(siteId) + '"]');
+
+    switch (evt.type) {
+      case 'crawl_start':
+        activeCrawls[siteId] = { done: 0, total: evt.pages_total || 0 };
+        if (card) updateCardStatus(card, siteId, evt);
+        break;
+
+      case 'crawl_progress':
+        activeCrawls[siteId] = { done: evt.pages_done, total: evt.pages_total || 0 };
+        if (card) updateCardProgress(card, siteId, evt);
+        break;
+
+      case 'crawl_complete':
+        delete activeCrawls[siteId];
+        if (card) {
+          updateCardStatus(card, siteId, evt);
+          updateCardMeta(card, siteId, evt);
+        }
+        loadStats();
+        break;
+
+      case 'crawl_error':
+        delete activeCrawls[siteId];
+        if (card) {
+          showErrorStatus(card, evt.error || 'Crawl failed');
+        }
+        loadStats();
+        break;
+
+      case 'index_start':
+        activeIndexes[siteId] = true;
+        if (card) {
+          var st = card.querySelector('.status-indicator');
+          if (st) { st.className = 'status-indicator indexing'; st.textContent = 'Indexing'; }
+        }
+        break;
+
+      case 'index_complete':
+        delete activeIndexes[siteId];
+        if (card) {
+          var st = card.querySelector('.status-indicator');
+          if (st) { st.className = 'status-indicator ready'; st.textContent = 'Ready'; }
+        }
+        if (evt.chunks) {
+          var chunksEl = card ? card.querySelector('.site-card-meta-item:nth-child(2) strong') : null;
+          if (chunksEl) chunksEl.textContent = evt.chunks;
+        }
+        loadSites();
+        loadStats();
+        break;
+
+      case 'index_error':
+        delete activeIndexes[siteId];
+        if (card) {
+          showErrorStatus(card, evt.error || 'Index failed');
+        }
+        loadStats();
+        break;
+    }
+  }
+
+  function updateCardStatus(card, siteId, evt) {
+    var st = card.querySelector('.status-indicator');
+    if (st) {
+      var pct = evt.pages_total > 0 ? Math.round((evt.pages_done / evt.pages_total) * 100) : 0;
+      st.className = 'status-indicator crawling';
+      st.textContent = 'Crawling (' + pct + '%)';
+    }
+
+    var wrap = card.querySelector('.progress-bar-wrap');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.className = 'progress-bar-wrap';
+      var fill = document.createElement('div');
+      fill.className = 'progress-bar-fill crawling';
+      wrap.appendChild(fill);
+      card.querySelector('.site-card-status').appendChild(wrap);
+    }
+    var fill = wrap.querySelector('.progress-bar-fill');
+    if (fill) {
+      var pct = evt.pages_total > 0 ? (evt.pages_done / evt.pages_total) * 100 : 0;
+      fill.style.width = Math.min(pct, 100) + '%';
+    }
+  }
+
+  function updateCardProgress(card, siteId, evt) {
+    var st = card.querySelector('.status-indicator');
+    if (st) {
+      var pct = evt.pages_total > 0 ? Math.round((evt.pages_done / evt.pages_total) * 100) : 0;
+      st.textContent = 'Crawling (' + pct + '%)';
+    }
+
+    var wrap = card.querySelector('.progress-bar-wrap');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.className = 'progress-bar-wrap';
+      var fill = document.createElement('div');
+      fill.className = 'progress-bar-fill crawling';
+      wrap.appendChild(fill);
+      card.querySelector('.site-card-status').appendChild(wrap);
+    }
+    var fill = wrap.querySelector('.progress-bar-fill');
+    if (fill) {
+      var pct = evt.pages_total > 0 ? (evt.pages_done / evt.pages_total) * 100 : 0;
+      fill.style.width = Math.min(pct, 100) + '%';
+    }
+  }
+
+  function updateCardMeta(card, siteId, evt) {
+    var metaItems = card.querySelectorAll('.site-card-meta-item strong');
+    if (metaItems.length >= 1 && evt.pages_done) {
+      metaItems[0].textContent = evt.pages_done;
+    }
+    if (metaItems.length >= 2 && evt.chunks) {
+      metaItems[1].textContent = evt.chunks;
+    }
+  }
+
+  function showErrorStatus(card, errMsg) {
+    var statusDiv = card.querySelector('.site-card-status');
+    if (statusDiv) {
+      statusDiv.innerHTML = '<span class="status-indicator error">Error</span>';
+      if (errMsg) {
+        var errSpan = document.createElement('span');
+        errSpan.className = 'status-indicator error';
+        errSpan.title = errMsg;
+        errSpan.textContent = errMsg.length > 40 ? errMsg.slice(0, 40) + '...' : errMsg;
+        statusDiv.appendChild(errSpan);
+      }
+    }
+  }
+
+  // ===== Initial Load =====
+  async function init() {
+    try {
+      await Promise.all([loadSites(), loadStats()]);
+    } catch (err) {
+      showToast('Failed to load dashboard data: ' + err.message, 'error');
+    }
+    connectSSE();
+  }
+
+  init();
+
+  // Auto-refresh stats every 30s
+  setInterval(function () {
+    loadStats().catch(function () {});
+  }, 30000);
+
+}());
+</script>
+</body>
+</html>

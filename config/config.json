@@ -1,0 +1,15 @@
+{
+  "data_dir": "./data",
+  "cache_size": 10,
+  "ai": {
+    "base_url": "https://opencode.ai/zen/v1/chat/completions",
+    "model": "mimo-v2.5-free",
+    "api_key": "public",
+    "max_retries": 3,
+    "batch_size": 5
+  },
+  "serve": {
+    "host": "0.0.0.0",
+    "port": 8080
+  }
+}

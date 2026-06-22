@@ -1,0 +1,21 @@
+[Unit]
+Description=NeowsPack Docs Indexer — Web Dashboard + API
+Documentation=https://github.com/neowspack/indexer
+After=network.target
+
+[Service]
+Type=simple
+User=%i
+WorkingDirectory=/home/aboood/Documents/Projects/Minecraft/ShaderPacks/NeowsPack/internaltools
+ExecStart=/home/aboood/Documents/Projects/Minecraft/ShaderPacks/NeowsPack/internaltools/bin/serve
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+Environment=DATA_DIR=/home/aboood/Documents/Projects/Minecraft/ShaderPacks/NeowsPack/internaltools/data
+Environment=SERVE_HOST=0.0.0.0
+Environment=SERVE_PORT=8080
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

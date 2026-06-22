@@ -1,0 +1,36 @@
+# Binaries
+/bin/
+/crawl
+/ctl
+/index
+/mcp
+/serve
+/tester
+*.exe
+*.test
+
+# Data output
+/data/pages/
+/data/chunks/
+/data/index.json
+/data/crawl_summary.json
+
+# Project-local config & data
+/.doc/
+
+# Scratch / working notes
+context.tmp.md
+PLAN.md
+
+# Environment
+.env
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

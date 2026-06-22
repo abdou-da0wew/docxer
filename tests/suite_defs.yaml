@@ -1,0 +1,591 @@
+version: "1"
+root: "tests/suites"
+
+types:
+  unit:
+    color: green
+    label: "Unit"
+    desc: "Isolated function-level tests (no network, no disk I/O beyond TempDir)"
+  integration:
+    color: cyan
+    label: "Integration"
+    desc: "Cross-package tests with real I/O (files, SQLite, subprocess)"
+  smoke:
+    color: yellow
+    label: "Smoke"
+    desc: "Binary execution and CLI flag verification"
+  reality:
+    color: red
+    label: "Reality"
+    desc: "Real API/MCP/HTTP end-to-end against actual services"
+  lint:
+    color: purple
+    label: "Lint/Vet"
+    desc: "Static analysis, vet, and cross-compilation checks"
+
+test_file:
+  required: [name, path, type, package, tests]
+  fields:
+    name:
+      type: string
+      desc: "Display name for the test file"
+    path:
+      type: string
+      desc: "Relative path from tests/suites"
+    type:
+      type: string
+      enum: [unit, integration, smoke, reality, lint]
+    package:
+      type: string
+      desc: "Go package path under test"
+    tags:
+      type: list
+      desc: "Filter tags for selective execution"
+    requires:
+      type: list
+      desc: "Dependencies: data_dir, config, mcp_binary, serve_binary, network"
+    timeout:
+      type: string
+      desc: "Test timeout"
+      default: "30s"
+    tests:
+      type: list
+      desc: "Individual test functions in the file"
+      each:
+        name: ""
+        desc: ""
+  validate:
+    - path must be unique
+    - name must match '^[a-zA-Z_][a-zA-Z0-9_]*$'
+    - type must be a known type
+    - package must exist in the Go module
+    - tests list must not be empty
+
+test_files:
+  - name: core_types
+    path: unit/core_types_test.go
+    type: unit
+    package: github.com/neowspack/docxer/core/types
+    tags: [core, types, marshal]
+    timeout: "10s"
+    tests:
+      - name: TestSiteConfigMarshalRoundTrip
+        desc: Marshal->Unmarshal preserves all fields
+      - name: TestSiteConfigZeroValues
+        desc: Zero-value struct marshals without error
+      - name: TestChunkRoundTrip
+        desc: Chunk with all fields round-trips through JSON
+      - name: TestChunkEmptyStringFields
+        desc: Empty string fields are preserved
+      - name: TestSiteIndexRoundTrip
+        desc: Full SiteIndex round-trips through JSON
+      - name: TestSiteIndexNilMaps
+        desc: Nil maps within SiteIndex marshal as null
+      - name: TestTFIDFIndexRoundTrip
+        desc: TFIDFIndex with all fields round-trips
+      - name: TestTFIDFIndexEmpty
+        desc: Empty TFIDFIndex marshal/unmarshal
+      - name: TestSearchResultAllFields
+        desc: All SearchResult fields present after round-trip
+      - name: TestSearchResultZeroScore
+        desc: Score=0 is preserved
+      - name: TestChatRequestTemperature
+        desc: Temperature nil->omitted, 0.5->present
+      - name: TestChatRequestAllFields
+        desc: All optional fields set -> all appear in JSON
+      - name: TestChatRequestEmptyMessages
+        desc: Empty Messages array is valid JSON
+      - name: TestMCPToolAnnotations
+        desc: All 4 annotation bools marshal correctly
+      - name: TestMCPPropertyDefault
+        desc: Default field appears when set
+      - name: TestMCPContentItemIsError
+        desc: IsError=true appears, false omitted
+      - name: TestPaginationResponseHasMore
+        desc: HasMore controls NextOffset presence
+      - name: TestConfigDefaults
+        desc: Default config values are correct
+      - name: TestAIConfigOptionalFields
+        desc: All *float64 fields nil when not set
+      - name: TestServeConfig
+        desc: Host+Port marshal/unmarshal
+      - name: TestStatsAllFields
+        desc: All Stats fields marshal/unmarshal
+      - name: TestConstants
+        desc: SearchMode and ResponseFormat constants
+      - name: TestGlobalIndexStats
+        desc: GlobalIndexStats SiteBreakdown map round-trips
+      - name: TestEmbeddingTypes
+        desc: EmbeddingRequest/Response marshal
+      - name: TestMCPRequestResponse
+        desc: MCPRequest and MCPResponse JSON round-trip
+
+  - name: core_config
+    path: unit/core_config_test.go
+    type: unit
+    package: github.com/neowspack/docxer/core/config
+    tags: [core, config]
+    timeout: "10s"
+    tests:
+      - name: TestDefaults
+        desc: Default config has expected values
+      - name: TestLoadValidConfig
+        desc: Load a valid config JSON file
+      - name: TestLoadMissingFile
+        desc: Load non-existent file returns error
+      - name: TestLoadEmptyFile
+        desc: Load empty file returns defaults
+      - name: TestLoadPartialConfig
+        desc: Load config with only some fields set
+      - name: TestLoadBadPath
+        desc: Load with directory path returns error
+      - name: TestDefaultsDataDir
+        desc: Default DataDir is ./data
+      - name: TestDefaultsCacheSize
+        desc: Default CacheSize is 10
+      - name: TestDefaultsAIModel
+        desc: Default AI model is mimo-v2.5-free
+      - name: TestDefaultsServeHost
+        desc: Default Serve Host is 0.0.0.0
+      - name: TestDefaultsServePort
+        desc: Default Serve Port is 8080
+      - name: TestLoadCustomAIURL
+        desc: Custom AI BaseURL is loaded
+      - name: TestLoadCustomTemperature
+        desc: Custom Temperature is parsed as float64
+      - name: TestLoadCustomMaxTokens
+        desc: Custom MaxTokens is parsed as int
+      - name: TestLoadCustomServeConfig
+        desc: Custom serve config fields loaded
+      - name: TestLoadJSONSyntaxError
+        desc: Invalid JSON returns parse error
+      - name: TestAIConfigTemperaturePtr
+        desc: Temperature *float64 nil->nil set->set
+      - name: TestAIConfigMaxTokensPtr
+        desc: MaxTokens *int nil->nil set->set
+      - name: TestServeConfigTimeoutPtrs
+        desc: Timeout fields are *int
+      - name: TestConfigSitesSliceNil
+        desc: Sites slice is nil not empty slice
+
+  - name: core_errors
+    path: unit/core_errors_test.go
+    type: unit
+    package: github.com/neowspack/docxer/core/errors
+    tags: [core, errors]
+    timeout: "10s"
+    tests:
+      - name: TestNew
+        desc: New creates AppError with code+message
+      - name: TestErrorString
+        desc: Error() returns CODE: message
+      - name: TestErrorCodes
+        desc: All 6 error codes are defined
+      - name: TestErrCodeNotFound
+        desc: ErrNotFound is NOT_FOUND
+      - name: TestErrCodeInvalidInput
+        desc: ErrInvalidInput is INVALID_INPUT
+      - name: TestErrCodeCrawlFailed
+        desc: ErrCrawlFailed is CRAWL_FAILED
+      - name: TestErrCodeIndexFailed
+        desc: ErrIndexFailed is INDEX_FAILED
+      - name: TestErrCodeAIFailed
+        desc: ErrAIFailed is AI_FAILED
+      - name: TestErrCodeInternal
+        desc: ErrInternal is INTERNAL_ERROR
+      - name: TestAppErrorImplementsError
+        desc: AppError satisfies error interface
+
+  - name: core_logging
+    path: unit/core_logging_test.go
+    type: unit
+    package: github.com/neowspack/docxer/core/logging
+    tags: [core, logging]
+    timeout: "10s"
+    tests:
+      - name: TestNew
+        desc: New creates Logger with trace ID
+      - name: TestInfo
+        desc: Info logs with operation name
+      - name: TestInfoFields
+        desc: Info logs structured fields
+      - name: TestError
+        desc: Error logs with error
+      - name: TestErrorFields
+        desc: Error logs with structured fields
+      - name: TestTraceID
+        desc: Trace ID is stored and logged
+      - name: TestEmptyTraceID
+        desc: Empty trace ID is handled
+      - name: TestLoggerConcurrent
+        desc: Concurrent logging is safe
+      - name: TestLoggerNilField
+        desc: Nil field value panics or logs
+      - name: TestLoggerEmptyOp
+        desc: Empty operation name
+
+  - name: pkg_crawler_url
+    path: unit/pkg_crawler_url_test.go
+    type: unit
+    package: github.com/neowspack/docxer/pkg/crawler
+    tags: [pkg, crawler, url]
+    timeout: "10s"
+    tests:
+      - name: TestResolveURLRelative
+        desc: Relative URL resolves to absolute
+      - name: TestResolveURLAlreadyAbsolute
+        desc: Absolute URLs returned unchanged
+      - name: TestResolveURLFragment
+        desc: Fragment resolves correctly
+      - name: TestResolveURLQuery
+        desc: Query parameters preserved
+      - name: TestResolveURLTrailingSlash
+        desc: Both trailing slash variants work
+      - name: TestNormalizeURLCase
+        desc: Scheme and host lowered
+      - name: TestNormalizeURLFragment
+        desc: Fragment removed
+      - name: TestNormalizeURLDefaultPort
+        desc: Port 80/443 removed
+      - name: TestNormalizeURLEscaped
+        desc: Percent-encoded chars normalized
+
+  - name: pkg_crawler_robots
+    path: unit/pkg_crawler_robots_test.go
+    type: unit
+    package: github.com/neowspack/docxer/pkg/crawler
+    tags: [pkg, crawler, robots]
+    timeout: "10s"
+    tests:
+      - name: TestParseRobotsBasic
+        desc: Basic User-agent+Disallow
+      - name: TestParseRobotsAllow
+        desc: Allow overrides Disallow
+      - name: TestParseRobotsWildcard
+        desc: Wildcard patterns
+      - name: TestParseRobotsMultiAgent
+        desc: Different rules for different agents
+      - name: TestParseRobotsEmpty
+        desc: Empty content all allowed
+      - name: TestParseRobotsCrawlDelay
+        desc: Crawl-delay extracted
+      - name: TestParseRobotsComment
+        desc: Comment lines ignored
+
+  - name: pkg_crawler_backoff
+    path: unit/pkg_crawler_backoff_test.go
+    type: unit
+    package: github.com/neowspack/docxer/pkg/crawler
+    tags: [pkg, crawler, backoff]
+    timeout: "10s"
+    tests:
+      - name: TestBackoffInitial
+        desc: First Duration() is 1s
+      - name: TestBackoffIncrement
+        desc: Subsequent calls double
+      - name: TestBackoffReset
+        desc: After reset returns to 1s
+      - name: TestBackoffMax
+        desc: Caps at max duration
+      - name: TestBackoffDurationRange
+        desc: Durations within expected range
+
+  - name: pkg_crawler_events
+    path: unit/pkg_crawler_event_test.go
+    type: unit
+    package: github.com/neowspack/docxer/pkg/crawler
+    tags: [pkg, crawler, events]
+    timeout: "10s"
+    tests:
+      - name: TestEventBusSubscribePublish
+        desc: Subscriber receives published event
+      - name: TestEventBusMultipleSubscribers
+        desc: All subscribers receive
+      - name: TestEventBusUnsubscribe
+        desc: Unsubscribed no longer receives
+      - name: TestEventBusClose
+        desc: Close stops all subscriptions
+      - name: TestEventBusPublishAfterClose
+        desc: No panic publishing after close
+
+  - name: pkg_ai_prompts
+    path: unit/pkg_ai_prompts_test.go
+    type: unit
+    package: github.com/neowspack/docxer/pkg/ai
+    tags: [pkg, ai, prompts]
+    timeout: "10s"
+    tests:
+      - name: TestNewShaderPrompt
+        desc: Produces correct TOON format
+      - name: TestNewShaderPromptEmpty
+        desc: Empty results gives empty table
+      - name: TestNewShaderPromptSingle
+        desc: Single result produces 1-row table
+      - name: TestNewShaderPromptURLs
+        desc: URLs in TOON table properly escaped
+
+  - name: pkg_ai_request
+    path: unit/pkg_ai_request_test.go
+    type: unit
+    package: github.com/neowspack/docxer/pkg/ai
+    tags: [pkg, ai, request]
+    timeout: "10s"
+    tests:
+      - name: TestNewRequestDefaultTemp
+        desc: nil temperature not in JSON
+      - name: TestNewRequestOverrideTemp
+        desc: temp(0.5) overrides config
+      - name: TestNewRequestOverrideMaxTokens
+        desc: maxTokens(100) overrides
+      - name: TestNewRequestMultipleOverrides
+        desc: Multiple overrides together
+      - name: TestClientDefaults
+        desc: New with zero config uses defaults
+
+  - name: pkg_extract
+    path: unit/pkg_extract_test.go
+    type: unit
+    package: github.com/neowspack/docxer/pkg/extract
+    tags: [pkg, extract]
+    timeout: "10s"
+    tests:
+      - name: TestFromHTMLBasic
+        desc: Title, h1, paragraphs extracted
+      - name: TestFromHTMLNoTitle
+        desc: Empty title is empty string
+      - name: TestFromHTMLMultipleHeadings
+        desc: h1, h2, h3 all extracted
+      - name: TestFromHTMLCodeBlocks
+        desc: pre code extracted
+      - name: TestFromHTMLScriptStyle
+        desc: script/style stripped
+      - name: TestFromHTMLEmptyBody
+        desc: No panic, empty page
+      - name: TestFromHTMLInvalidHTML
+        desc: Malformed HTML handled gracefully
+      - name: TestFromHTMLUnicode
+        desc: Unicode preserved
+      - name: TestChunkByHeadingsBasic
+        desc: Heading splits content
+      - name: TestChunkByHeadingsNoHeadings
+        desc: Single chunk with #overview
+      - name: TestChunkByHeadingsEmpty
+        desc: Empty page produces no chunks
+      - name: TestSanitizeURL
+        desc: URL sanitized to safe filename
+      - name: TestSanitizeSpecialChars
+        desc: Special chars become underscores
+      - name: TestSanitizeUnicode
+        desc: Unicode preserved in sanitize
+      - name: TestSanitizeEmptyPath
+        desc: Domain-only URL
+
+  - name: pkg_store
+    path: unit/pkg_store_test.go
+    type: unit
+    package: github.com/neowspack/docxer/pkg/store
+    tags: [pkg, store]
+    timeout: "10s"
+    tests:
+      - name: TestNew
+        desc: New creates store with data dir
+      - name: TestSaveLoadPage
+        desc: Save then load preserves data
+      - name: TestSaveLoadIndex
+        desc: Save then load index preserves data
+      - name: TestClearPages
+        desc: Clear removes all pages
+      - name: TestSavePageConcurrent
+        desc: Concurrent saves are safe
+      - name: TestLoadPagesEmpty
+        desc: Load pages from empty site returns empty
+      - name: TestProcessPagesBasic
+        desc: Process pages builds SiteIndex
+      - name: TestPagesDirCreated
+        desc: Pages directory created on save
+
+  - name: pkg_registry
+    path: unit/pkg_registry_test.go
+    type: unit
+    package: github.com/neowspack/docxer/pkg/registry
+    tags: [pkg, registry]
+    timeout: "10s"
+    tests:
+      - name: TestNewRegistry
+        desc: Creates with config values
+      - name: TestListSites
+        desc: Returns all site configs
+      - name: TestGetSiteFound
+        desc: Returns site by ID
+      - name: TestGetSiteNotFound
+        desc: Returns error for missing
+      - name: TestAddSite
+        desc: Adds to list persists
+      - name: TestRemoveSite
+        desc: Removes from list persists
+      - name: TestRemoveSiteNotFound
+        desc: Error for non-existent
+      - name: TestLoadIndexNotFound
+        desc: Error on missing index
+      - name: TestGetStats
+        desc: Returns aggregate stats
+      - name: TestSearchAllSingle
+        desc: Search one site
+      - name: TestSearchAllEmpty
+        desc: Empty query returns nothing
+      - name: TestSearchAllAll
+        desc: Search all sites
+      - name: TestSearchAllPagination
+        desc: Respects limit
+      - name: TestClose
+        desc: Close releases resources
+
+  - name: scopes_searcher
+    path: unit/scopes_searcher_test.go
+    type: unit
+    package: github.com/neowspack/docxer/scopes/doc.searcher
+    tags: [scopes, searcher]
+    timeout: "10s"
+    tests:
+      - name: TestTokenizeBasic
+        desc: Tokenize splits on whitespace
+      - name: TestTokenizePunctuation
+        desc: Punctuation stripped
+      - name: TestTokenizeUnicode
+        desc: Unicode tokenized
+      - name: TestTokenizeNumbers
+        desc: Numbers kept
+      - name: TestTokenizeStopWords
+        desc: Stop words removed
+      - name: TestTokenizeEmpty
+        desc: Empty input returns nil
+      - name: TestIsStopWord
+        desc: Common words match
+      - name: TestCosineSimilarity
+        desc: Identical vectors -> 1.0
+      - name: TestCosineSimilarityOrthogonal
+        desc: No overlap -> 0.0
+      - name: TestCosineSimilarityPartial
+        desc: Partial match -> 0<x<1
+      - name: TestCosineSimilarityZeroVector
+        desc: Zero vector -> 0.0
+      - name: TestSearchBasic
+        desc: Returns ranked results
+      - name: TestSearchEmptyIndex
+        desc: Empty index returns nil
+      - name: TestSearchTopN
+        desc: Respects topN limit
+      - name: TestSearchAll
+        desc: Multi-index search
+
+  - name: scopes_indexer
+    path: unit/scopes_indexer_test.go
+    type: unit
+    package: github.com/neowspack/docxer/scopes/doc.indexer
+    tags: [scopes, indexer]
+    timeout: "10s"
+    tests:
+      - name: TestBuildTFIDF
+        desc: Build TF-IDF from chunks
+      - name: TestBuildTFIDFEmpty
+        desc: Empty chunks returns empty index
+      - name: TestPrecomputeNorms
+        desc: Norms computed from TF-IDF
+      - name: TestPrecomputeIDFCache
+        desc: IDF cache computed
+      - name: TestScoreChunk
+        desc: Score chunk quality
+      - name: TestIsIrrelevant
+        desc: Detect irrelevant chunks
+      - name: TestScoreChunkEmpty
+        desc: Empty chunk scores low
+      - name: TestTokenize
+        desc: Stop word filtered tokenization
+
+  - name: scopes_crawler
+    path: unit/scopes_crawler_crawl_test.go
+    type: unit
+    package: github.com/neowspack/docxer/scopes/doc.crawler
+    tags: [scopes, crawler]
+    timeout: "10s"
+    tests:
+      - name: TestNewCrawler
+        desc: Constructor sets defaults
+      - name: TestNewRateLimiter
+        desc: Rate limiter respects delay
+      - name: TestNewBackoff
+        desc: Backoff starts at base
+      - name: TestBackoffIncrement
+        desc: Increments exponentially
+      - name: TestBackoffReset
+        desc: Reset restores base
+      - name: TestNewEventBus
+        desc: EventBus creates subscribers
+      - name: TestEventBusPubSub
+        desc: Publish delivers to subscriber
+      - name: TestIsNonHTMLFile
+        desc: Detects non-HTML file extensions
+      - name: TestFetchRobotsAllowed
+        desc: Robots checker allows/disallows
+      - name: TestRateLimiterWait
+        desc: Wait blocks for delay
+
+  - name: mergers
+    path: unit/mergers_test.go
+    type: unit
+    package: github.com/neowspack/docxer/mergers
+    tags: [mergers]
+    timeout: "10s"
+    tests:
+      - name: TestSearchSite
+        desc: Search single site returns results
+      - name: TestSearchSiteEmptyIndex
+        desc: No results for empty index
+      - name: TestSearchSiteNotFound
+        desc: Unknown site returns error
+      - name: TestSearchSiteEmptyQuery
+        desc: Empty query returns error
+      - name: TestSearchAll
+        desc: Search all multi-site
+      - name: TestSearchAllEmptySites
+        desc: No sites returns empty
+      - name: TestSearchGlobal
+        desc: Global search with IDF
+      - name: TestSearchGlobalEmpty
+        desc: Global search empty index
+      - name: TestSearchGlobalNoSites
+        desc: No sites indexed
+      - name: TestSearchAllTopN
+        desc: Respects topN parameter
+      - name: TestCrawlDiscover
+        desc: Crawl and discover URLs
+      - name: TestIndexSite
+        desc: Build index from pages
+      - name: TestIndexSiteAlreadyIndexed
+        desc: Re-indexing updates
+      - name: TestSearchSiteCategoryFilter
+        desc: Category filter narrows results
+
+  - name: flows
+    path: unit/flows_test.go
+    type: unit
+    package: github.com/neowspack/docxer/flows
+    tags: [flows]
+    timeout: "10s"
+    tests:
+      - name: TestCrawlSite
+        desc: Crawl single site
+      - name: TestCrawlSiteCancelled
+        desc: Context cancelled stops crawl
+      - name: TestCrawlSiteInvalidID
+        desc: Invalid site ID returns error
+      - name: TestReindexSite
+        desc: Reindex updates index
+      - name: TestReindexSiteInvalidID
+        desc: Invalid site ID on reindex
+      - name: TestReindexAll
+        desc: Reindex all sites
+      - name: TestCrawlAll
+        desc: Crawl all sites
+      - name: TestFullWorkflow
+        desc: Crawl+Index pipeline
