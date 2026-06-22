@@ -19,7 +19,7 @@ jobs:
       contents: read
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.3.0
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v4.3.0
         with:
           persist-credentials: false
       - uses: actions/setup-go@f111f3307d8850f501ac00838988667aad13b82c # v5.5.0
@@ -38,7 +38,7 @@ jobs:
       contents: read
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.3.0
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v4.3.0
         with:
           persist-credentials: false
       - uses: actions/setup-go@f111f3307d8850f501ac00838988667aad13b82c # v5.5.0
@@ -62,7 +62,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.3.0
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v4.3.0
         with:
           persist-credentials: false
       - uses: actions/setup-go@f111f3307d8850f501ac00838988667aad13b82c # v5.5.0
@@ -78,7 +78,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.3.0
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v4.3.0
         with:
           persist-credentials: false
       - uses: actions/setup-go@f111f3307d8850f501ac00838988667aad13b82c # v5.5.0
@@ -97,7 +97,7 @@ jobs:
     timeout-minutes: 10
     if: secrets.AI_API_KEY != ''
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.3.0
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v4.3.0
         with:
           persist-credentials: false
       - uses: actions/setup-go@f111f3307d8850f501ac00838988667aad13b82c # v5.5.0
@@ -116,7 +116,7 @@ jobs:
       security-events: write
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.3.0
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v4.3.0
         with:
           persist-credentials: false
       - uses: actions/setup-go@f111f3307d8850f501ac00838988667aad13b82c # v5.5.0
@@ -140,7 +140,7 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request'
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.3.0
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v4.3.0
         with:
           persist-credentials: false
       - name: Dependency Review
@@ -154,7 +154,7 @@ jobs:
       id-token: write
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.3.0
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v4.3.0
         with:
           persist-credentials: false
       - name: OpenSSF Scorecards
